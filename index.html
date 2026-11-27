@@ -145,7 +145,11 @@ footer img{height:18px;opacity:.8}
           <option value="flac">FLAC · 24-bit lossless</option>
           <option value="alac">ALAC · 24-bit lossless, for Apple (.m4a)</option>
           <option value="wav">WAV · 24-bit uncompressed</option>
+          <option value="aiff">AIFF · 24-bit uncompressed</option>
+          <option value="aac">AAC · 256 kbps (.m4a)</option>
           <option value="mp3">MP3 · 320 kbps</option>
+          <option value="mp3v0">MP3 V0 · variable bitrate</option>
+          <option value="ogg">Ogg Vorbis · 256 kbps</option>
         </select>
       </label>
       <div class="pick" id="pick"></div>
@@ -192,12 +196,55 @@ const DL = '<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7.5 8 11.5l4-4M2.5 14h11"
 const fmt = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '';
 const au = document.getElementById('au');
 /* Download format: FLAC, or ALAC (.m4a) which Apple devices read fully, cover included. Same audio, bit for bit. */
-const FORMATS={flac:{dir:'flac',ext:'flac',label:'24-bit FLAC',sizes:[38523725,42819982,29325649,49385884,25474131]},
-               alac:{dir:'alac',ext:'m4a',label:'24-bit ALAC',sizes:[39468380,43603191,31614431,48978237,27486329]},
-               wav:{dir:'wav',ext:'wav',label:'24-bit WAV',sizes:[57153784,61455668,54787956,61092640,43796046],noArt:true},
-               mp3:{dir:'mp3',ext:'mp3',label:'MP3 320',sizes:[8886214,9537184,8528862,9481806,6867467]}};
+const WAVS=[57153784,61455668,54787956,61092640,43796046];
+const FORMATS={flac:{dir:'flac',ext:'flac',short:'FLAC',label:'24-bit FLAC',sizes:[38523725,42819982,29325649,49385884,25474131]},
+               alac:{dir:'alac',ext:'m4a',short:'ALAC',label:'24-bit ALAC',sizes:[39468380,43603191,31614431,48978237,27486329]},
+               wav:{dir:'wav',ext:'wav',short:'WAV',label:'24-bit WAV',sizes:WAVS,noArt:true},
+               aiff:{dir:'wav',ext:'aiff',short:'AIFF',label:'24-bit AIFF',sizes:WAVS.map(x=>x+238100),conv:true},
+               aac:{dir:'aac',ext:'m4a',short:'AAC',label:'AAC 256',sizes:[7172343,7766430,6906875,7753343,5598969]},
+               mp3:{dir:'mp3',ext:'mp3',short:'MP3',label:'MP3 320',sizes:[8886214,9537184,8528862,9481806,6867467]},
+               mp3v0:{dir:'mp3v0',ext:'mp3',short:'MP3 V0',label:'MP3 V0',sizes:[7270313,7892702,6400907,9010280,5291327]},
+               ogg:{dir:'ogg',ext:'ogg',short:'OGG',label:'Ogg Vorbis',sizes:[7063196,7784360,4990595,11357419,5421979]}};
 let FMT='flac'; try{ const f=localStorage.getItem('tw-fmt'); if(f&&FORMATS[f]) FMT=f; }catch(e){}
-const fileUrl=i=>FORMATS[FMT].dir+'/'+encodeURIComponent(TRACKS[i].file)+'.'+FORMATS[FMT].ext;
+const fileUrl=i=>FORMATS[FMT].dir+'/'+encodeURIComponent(TRACKS[i].file)+'.'+(FORMATS[FMT].conv?'wav':FORMATS[FMT].ext);
+const outName=i=>TRACKS[i].file+'.'+FORMATS[FMT].ext;
+/* AIFF is built in the browser from the WAV (same 24-bit audio, big-endian), with an ID3 tag holding titles and cover */
+let COVER=null;
+function id3(i){
+  const te=new TextEncoder(), fr=[];
+  const frame=(id,body)=>{ const h=new Uint8Array(10+body.length); h.set(te.encode(id)); new DataView(h.buffer).setUint32(4,body.length); h.set(body,10); fr.push(h); };
+  const txt=(id,v)=>{ const b=te.encode(v); const o=new Uint8Array(b.length+1); o.set(b,1); frame(id,o); };
+  txt('TIT2',TRACKS[i].title); txt('TPE1','Lost Luke'); txt('TPE2','Lost Luke'); txt('TALB','Thin Walls'); txt('TYER','2026'); txt('TRCK',(i+1)+'/5'); txt('TPOS','1/1');
+  if(COVER){ const m=te.encode('image/jpeg'); const b=new Uint8Array(1+m.length+1+1+1+COVER.length); b.set(m,1); b[m.length+2]=3; b.set(COVER,m.length+4); frame('APIC',b); }
+  const len=fr.reduce((a,f)=>a+f.length,0), t=new Uint8Array(10+len); t.set(te.encode('ID3')); t[3]=3;
+  [21,14,7,0].forEach((sh,k)=>t[6+k]=(len>>sh)&127); let o=10; fr.forEach(f=>{t.set(f,o);o+=f.length;}); return t;
+}
+async function toAiff(buf,i){
+  if(!COVER){ try{ COVER=new Uint8Array(await (await fetch('cover.jpg')).arrayBuffer()); }catch(e){} }
+  const v=new DataView(buf); let p=12, ch=2, rate=44100, bits=24, dOff=0, dLen=0;
+  while(p+8<=buf.byteLength){ const id=String.fromCharCode(v.getUint8(p),v.getUint8(p+1),v.getUint8(p+2),v.getUint8(p+3)), sz=v.getUint32(p+4,true);
+    if(id==='fmt '){ ch=v.getUint16(p+10,true); rate=v.getUint32(p+12,true); bits=v.getUint16(p+22,true); }
+    if(id==='data'){ dOff=p+8; dLen=Math.min(sz,buf.byteLength-dOff); break; }
+    p+=8+sz+(sz&1); }
+  const bps=bits/8, tag=id3(i), tagLen=tag.length+(tag.length&1);
+  const size=12+26+16+dLen+(dLen&1)+8+tagLen, out=new Uint8Array(size), o=new DataView(out.buffer), te=new TextEncoder();
+  out.set(te.encode('FORM')); o.setUint32(4,size-8); out.set(te.encode('AIFF'),8);
+  out.set(te.encode('COMM'),12); o.setUint32(16,18); o.setUint16(20,ch); o.setUint32(22,dLen/(bps*ch)); o.setUint16(26,bits);
+  const e=Math.floor(Math.log2(rate)); o.setUint16(28,16383+e); o.setUint32(30,rate*2**(31-e)); o.setUint32(34,0);
+  out.set(te.encode('SSND'),38); o.setUint32(42,dLen+8); o.setUint32(46,0); o.setUint32(50,0);
+  const src=new Uint8Array(buf,dOff,dLen), d=54;
+  for(let k=0;k<dLen;k+=bps) for(let b=0;b<bps;b++) out[d+k+b]=src[k+bps-1-b];
+  const q=d+dLen+(dLen&1); out.set(te.encode('ID3 '),q); o.setUint32(q+4,tag.length); out.set(tag,q+8);
+  return out;
+}
+async function convOne(i,a){
+  const old=a&&a.innerHTML; if(a) a.style.opacity='.3';
+  note.textContent=`Preparing ${TRACKS[i].title} (AIFF)…`;
+  try{ const buf=await (await fetch(fileUrl(i))).arrayBuffer(); saveBlob(new Blob([await toAiff(buf,i)],{type:'audio/aiff'}),outName(i)); note.textContent=''; }
+  catch(e){ console.error(e); note.textContent='Could not prepare the AIFF. Try WAV instead.'; }
+  if(a) a.style.opacity='';
+}
+document.addEventListener('click',e=>{ const a=e.target.closest('a[data-i]'); if(!a||!FORMATS[FMT].conv) return; e.preventDefault(); convOne(+a.dataset.i,a); });
 const fmtMB=()=>Math.round((FORMATS[FMT].sizes.reduce((a,b)=>a+b,0)+640090)/1048576);
 /* Volume: levelled (-14 LUFS, like streaming) or as mastered */
 let NORM = true; try{ NORM = localStorage.getItem('tw-vol')!=='orig'; }catch(e){}
@@ -213,7 +260,7 @@ TRACKS.forEach((t,i)=>{
     <span class="num">${t.n}</span>
     <span class="name"><b class="caps">${t.title}</b><i class="caps">${t.sub}</i></span>
     <span class="time">${fmt(info.dur)}</span>
-    <a class="one" href="${fileUrl(i)}" download aria-label="Download ${t.title}">${DL}</a>
+    <a class="one" data-i="${i}" href="${fileUrl(i)}" download aria-label="Download ${t.title}">${DL}</a>
     <canvas class="wave" aria-hidden="true"></canvas>`;
   li.querySelector('.play').onclick = ()=> toggle(i);
   const cv = li.querySelector('.wave');
@@ -382,6 +429,7 @@ const btn=document.getElementById('dl'), note=document.getElementById('dlnote');
 function saveBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); }
 function oneByOne(){
   note.textContent='Downloading the tracks one by one…';
+  if(FORMATS[FMT].conv){ (async()=>{ for(let i=0;i<TRACKS.length;i++) await convOne(i); })(); return; }
   TRACKS.forEach((t,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=fileUrl(i); a.download=''; document.body.appendChild(a); a.click(); a.remove(); }, i*900));
 }
 /* Phones: a ZIP is awkward to unpack into a music library, so offer the five FLAC files one by one */
@@ -391,8 +439,8 @@ const pick=document.getElementById('pick');
 function renderDl(){
 document.getElementById('dlsize').textContent = `${FORMATS[FMT].label} · ${fmtMB()} MB · ${FORMATS[FMT].noArt?'cover as separate file':'with artwork'}`;
 document.getElementById('fmtSel').value=FMT;
-rows.forEach((r,i)=>{ r.querySelector('.one').href=fileUrl(i); });
-pick.innerHTML = TRACKS.map((t,i)=>`<a href="${fileUrl(i)}" download>${t.n} · ${t.title}<span>${FORMATS[FMT].ext.toUpperCase()} · ${Math.round(FORMATS[FMT].sizes[i]/1048576)} MB ↓</span></a>`).join('')
+rows.forEach((r,i)=>{ const o=r.querySelector('.one'); o.href=fileUrl(i); o.setAttribute('download',outName(i)); });
+pick.innerHTML = TRACKS.map((t,i)=>`<a href="${fileUrl(i)}" data-i="${i}" download="${outName(i)}">${t.n} · ${t.title}<span>${FORMATS[FMT].short} · ${Math.round(FORMATS[FMT].sizes[i]/1048576)} MB ↓</span></a>`).join('')
   + `<p>${isIOS ? 'On iPhone the files are saved in the Files app, under Downloads, and play from there with cover and titles.' : 'On Android the files are saved in Downloads and show up in most music apps with cover and titles.'}</p>`
   + `<button type="button" id="zipbtn">Or download everything as one ZIP (${fmtMB()} MB)</button>`;
 document.getElementById('zipbtn').onclick = ()=>zipAll();
@@ -409,12 +457,13 @@ async function zipAll(){
   if(!window.fflate || location.protocol==='file:'){ oneByOne(); return; }
   btn.disabled=true;
   try{
-    const files=[...TRACKS.map((t,i)=>({url:fileUrl(i), name:t.file+'.'+FORMATS[FMT].ext})),{url:'cover.png',name:'cover.png'}];
+    const files=[...TRACKS.map((t,i)=>({url:fileUrl(i), name:outName(i),i})),{url:'cover.png',name:'cover.png'}];
     const total = FORMATS[FMT].sizes.reduce((a,b)=>a+b,0)+640090; let got=0;
     const parts=[]; const zip=new fflate.Zip((err,chunk)=>{ if(err) throw err; parts.push(chunk); });
     for(const f of files){
       const res=await fetch(f.url); if(!res.ok) throw new Error(f.url);
       const entry=new fflate.ZipPassThrough('Lost Luke - Thin Walls/'+f.name); zip.add(entry);
+      if(FORMATS[FMT].conv && f.i!==undefined){ const buf=await res.arrayBuffer(); got+=buf.byteLength; note.textContent=`Preparing ZIP… ${Math.min(99,Math.round(got/total*100))}%`; entry.push(await toAiff(buf,f.i),true); continue; }
       const rd=res.body.getReader();
       for(;;){ const {done,value}=await rd.read(); if(done) break; got+=value.length; entry.push(value);
         note.textContent = total ? `Preparing ZIP… ${Math.min(99,Math.round(got/total*100))}%` : `Preparing ZIP… ${Math.round(got/1048576)} MB`; }
