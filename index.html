@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thin Walls · Lost Luke</title>
+<meta name="description" content="Thin Walls, an EP by Lost Luke. Listen and download in 24-bit FLAC.">
+<meta name="theme-color" content="#0C0C0B">
+<meta property="og:title" content="Thin Walls · Lost Luke">
+<meta property="og:description" content="An EP in five movements. Listen and download in high quality.">
+<meta property="og:image" content="cover-800.jpg">
+<link rel="icon" href="cover-800.jpg">
+<style>
+@font-face{font-family:'Inter';font-weight:200;font-style:normal;font-display:swap;src:url(fonts/inter-latin-200-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:400;font-style:normal;font-display:swap;src:url(fonts/inter-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:600;font-style:normal;font-display:swap;src:url(fonts/inter-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;font-style:normal;font-display:swap;src:url(fonts/inter-latin-700-normal.woff2) format('woff2')}
+:root{
+  --ink:#0C0C0B; --ink-2:#161614; --paper:#ECEAE4; --mute:#8F8C83; --line:rgba(236,234,228,.16);
+  --track:rgba(236,234,228,.22);
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--ink);color:var(--paper)}
+body{font-family:'Inter',Arial,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:inherit}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 20px 64px}
+.caps{text-transform:uppercase;letter-spacing:.16em}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;font-size:12px;color:var(--mute)}
+header img{height:22px;width:auto;opacity:.9}
+
+.hero{display:grid;grid-template-columns:minmax(0,420px) 1fr;gap:56px;align-items:end;margin:56px 0 72px}
+.cover{width:100%;height:auto;aspect-ratio:1;display:block;background:#fff;object-fit:cover}
+h1{font-size:clamp(40px,6.4vw,72px);font-weight:700;letter-spacing:.14em;line-height:1.05;margin:0 0 18px}
+.by{font-size:15px;font-weight:600;margin:0 0 6px}
+.meta{font-size:12px;color:var(--mute);margin:0 0 40px}
+.dl{display:inline-flex;flex-direction:column;align-items:flex-start;gap:6px;border:1px solid var(--paper);padding:18px 26px;transition:background .2s,color .2s}
+.dl:hover,.dl:focus-visible{background:var(--paper);color:var(--ink);outline:none}
+.dl b{font-size:14px;font-weight:700}
+.dl span{font-size:11px;opacity:.7}
+.dl[disabled]{cursor:progress}
+.dlnote{font-size:11px;color:var(--mute);margin:14px 0 0;min-height:1.4em;letter-spacing:.08em}
+
+.tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.t{display:grid;grid-template-columns:44px 64px 1fr auto 40px;align-items:center;gap:16px;padding:18px 0;border-bottom:1px solid var(--line)}
+.play{width:44px;height:44px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;transition:border-color .2s}
+.play:hover,.play:focus-visible{border-color:var(--paper);outline:none}
+.play svg{width:14px;height:14px;fill:var(--paper)}
+.num{font-size:13px;font-weight:600;color:var(--mute)}
+.name{min-width:0}
+.name b{display:block;font-size:15px;font-weight:700;letter-spacing:.16em;margin-bottom:4px}
+.name i{display:block;font-style:normal;font-size:11px;color:var(--mute);letter-spacing:.14em}
+.wave{grid-column:2 / 5;height:40px;width:100%;display:none;cursor:pointer;touch-action:none}
+.t.on .wave{display:block}
+.t.on .num{color:var(--paper)}
+.time{font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums;letter-spacing:.08em}
+.one{width:40px;height:40px;display:grid;place-items:center;opacity:.55;transition:opacity .2s}
+.one:hover,.one:focus-visible{opacity:1;outline:none}
+.one svg{width:16px;height:16px;stroke:var(--paper);fill:none;stroke-width:1.5}
+
+/* loudness curve: the night as the masters measure it */
+.night{margin:0 0 64px}
+.night p{font-size:14px;color:var(--mute);letter-spacing:.06em;margin:0 0 24px;max-width:62ch;line-height:1.65}
+#curve{display:block;width:100%;height:240px;overflow:visible;touch-action:none}
+#curve text{font-family:'Inter',Arial,sans-serif;fill:var(--mute)}
+#curve .ax{font-size:12px;letter-spacing:.12em}
+#curve .rem{font-size:12px;letter-spacing:.16em;font-weight:600;fill:var(--paper)}
+#curve .remedge{stroke:rgba(236,234,228,.38);stroke-width:1}
+#curve .remarea{fill:rgba(236,234,228,.10)}
+#curve .grid{stroke:rgba(236,234,228,.07);stroke-width:1}
+#curve .sep{stroke:rgba(236,234,228,.14);stroke-width:1}
+#curve .area{fill:rgba(236,234,228,.05)}
+#curve .line{fill:none;stroke:rgba(236,234,228,.35);stroke-width:1.25}
+#curve .played{fill:none;stroke:var(--paper);stroke-width:1.5}
+#curve .tn{font-size:12px;letter-spacing:.16em;font-weight:600;transition:fill .3s}
+#curve .tl{font-size:10px;letter-spacing:.08em}
+#curve g.trk{cursor:pointer}
+#curve g.trk:hover .tn,#curve g.trk.on .tn,#curve g.trk:focus-visible .tn{fill:var(--paper)}
+#curve g.trk:focus-visible{outline:none}
+#curve .hit{fill:transparent}
+#curve .ph{stroke:var(--paper);stroke-width:1}
+#curve .dot{fill:var(--paper)}
+#curve .tag rect{fill:var(--ink);stroke:var(--paper);stroke-width:1}
+#curve .tag text{fill:var(--paper);font-size:11px;letter-spacing:.06em;font-variant-numeric:tabular-nums}
+footer{margin-top:72px;display:flex;justify-content:space-between;align-items:center;gap:16px;font-size:11px;color:var(--mute)}
+footer img{height:18px;opacity:.8}
+
+@media (max-width:760px){
+  #curve{height:200px}
+  .night p{font-size:13px}
+  #curve .ax,#curve .rem{font-size:10px}
+  #curve .tn{font-size:11px}
+  .night{margin-bottom:44px}
+  .hero{grid-template-columns:1fr;gap:32px;margin:32px 0 48px}
+  .dl{width:100%;align-items:center;text-align:center}
+  .t{grid-template-columns:44px 1fr auto 36px;gap:12px}
+  .num{display:none}
+  .wave{grid-column:1 / 5}
+  .name b{font-size:14px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="caps">
+    <span>Lost Luke / Thin Walls</span>
+    <img src="pyteca.png" alt="Pyteca+">
+  </header>
+
+  <section class="hero">
+    <img class="cover" src="cover.jpg" alt="Thin Walls cover artwork" width="1400" height="1400">
+    <div>
+      <h1>THIN<br>WALLS</h1>
+      <p class="by caps">Lost Luke</p>
+      <p class="meta caps">EP · 5 tracks · 2026</p>
+      <button class="dl caps" id="dl" type="button">
+        <b>Download all</b>
+        <span id="dlsize">24-bit FLAC · with artwork</span>
+      </button>
+      <p class="dlnote" id="dlnote"></p>
+    </div>
+  </section>
+
+  <section class="night">
+    <p>The five tracks follow one night of sleep, from the restless first minutes to waking up. The line shows how deep each moment sits, moved by the intensity of the music.</p>
+    <svg id="curve" role="group" aria-label="Sleep depth across the five tracks"></svg>
+  </section>
+
+  <ol class="tracks" id="tracks"></ol>
+
+  <footer class="caps">
+    <span>© 2026 Lost Luke</span>
+    <img src="pyteca.png" alt="Pyteca+">
+  </footer>
+</div>
+
+<audio id="au" preload="none"></audio>
+
+<script src="info.js"></script>
+<script src="fflate.min.js"></script>
+<script>
+const TRACKS = [
+  {n:'I',   title:'Restless', stage:'N1',    sub:'Sleeplessness',   file:'01 - Restless'},
+  {n:'II',  title:'Descent', stage:'N2',     sub:'Falling asleep',  file:'02 - Descent'},
+  {n:'III', title:'Slack Water', stage:'N3', sub:'Deep sleep',      file:'03 - Slack Water'},
+  {n:'IV',  title:'Intruder', stage:'REM',    sub:'REM · Nightmare', file:'04 - Intruder'},
+  {n:'V',   title:'Thaw', stage:'W',        sub:'Waking up',       file:'05 - Thaw'},
+];
+/* INFO comes from info.js: durations, sizes, loudness envelope */
+const INFO = window.SITE_INFO || {tracks:[]};
+const PLAY = '<svg viewBox="0 0 14 14"><path d="M3 1.5v11l9-5.5z"/></svg>';
+const PAUSE = '<svg viewBox="0 0 14 14"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z"/></svg>';
+const DL = '<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7.5 8 11.5l4-4M2.5 14h11"/></svg>';
+const fmt = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '';
+const au = document.getElementById('au');
+const list = document.getElementById('tracks');
+let cur = -1;
+
+TRACKS.forEach((t,i)=>{
+  const info = INFO.tracks[i] || {};
+  const li = document.createElement('li');
+  li.className='t';
+  li.innerHTML = `
+    <button class="play" aria-label="Play ${t.title}">${PLAY}</button>
+    <span class="num">${t.n}</span>
+    <span class="name"><b class="caps">${t.title}</b><i class="caps">${t.sub}</i></span>
+    <span class="time">${fmt(info.dur)}</span>
+    <a class="one" href="flac/${encodeURIComponent(t.file)}.flac" download aria-label="Download ${t.title} (FLAC)">${DL}</a>
+    <canvas class="wave" aria-hidden="true"></canvas>`;
+  li.querySelector('.play').onclick = ()=> toggle(i);
+  const cv = li.querySelector('.wave');
+  const seek = e => { if(cur!==i || !au.duration) return; const r=cv.getBoundingClientRect(); au.currentTime = Math.min(1,Math.max(0,(e.clientX-r.left)/r.width))*au.duration; draw(); };
+  cv.addEventListener('pointerdown', e=>{ seek(e); cv.setPointerCapture(e.pointerId); cv.onpointermove=seek; });
+  cv.addEventListener('pointerup', ()=>{ cv.onpointermove=null; });
+  list.appendChild(li);
+});
+const rows = [...list.children];
+
+function toggle(i){
+  if(cur===i){ au.paused ? au.play() : au.pause(); return; }
+  load(i); au.play();
+}
+function load(i){
+  if(cur>=0) rows[cur].classList.remove('on');
+  cur=i; const t=TRACKS[i];
+  au.src = 'audio/'+encodeURIComponent(t.file)+'.m4a';
+  rows[i].classList.add('on');
+  requestAnimationFrame(draw);
+  if('mediaSession' in navigator){
+    navigator.mediaSession.metadata = new MediaMetadata({title:t.title, artist:'Lost Luke', album:'Thin Walls',
+      artwork:[{src:'cover-800.jpg',sizes:'800x800',type:'image/jpeg'},{src:'cover.jpg',sizes:'1400x1400',type:'image/jpeg'}]});
+  }
+}
+function icons(){ rows.forEach((r,i)=>{ r.querySelector('.play').innerHTML = (i===cur && !au.paused) ? PAUSE : PLAY; }); }
+au.addEventListener('play',icons); au.addEventListener('pause',icons);
+au.addEventListener('ended',()=>{ if(cur<TRACKS.length-1){ load(cur+1); au.play(); } else icons(); });
+au.addEventListener('timeupdate',()=>{ if(cur<0) return; rows[cur].querySelector('.time').textContent = fmt(au.currentTime)+' / '+fmt(au.duration || (INFO.tracks[cur]||{}).dur); draw(); });
+if('mediaSession' in navigator){
+  navigator.mediaSession.setActionHandler('previoustrack',()=>{ if(cur>0){load(cur-1);au.play();} });
+  navigator.mediaSession.setActionHandler('nexttrack',()=>{ if(cur<TRACKS.length-1){load(cur+1);au.play();} });
+}
+document.addEventListener('keydown',e=>{ if(e.code==='Space' && e.target===document.body){ e.preventDefault(); cur<0 ? toggle(0) : toggle(cur); } });
+
+function draw(){
+  if(cur<0) return;
+  const cv = rows[cur].querySelector('.wave');
+  const dpr = window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight;
+  if(!w) return;
+  if(cv.width!==w*dpr){ cv.width=w*dpr; cv.height=h*dpr; }
+  const c=cv.getContext('2d'); c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,w,h);
+  const peaks=(INFO.tracks[cur]||{}).peaks || [];
+  const bar=3, gap=2, n=Math.floor(w/(bar+gap));
+  const p = au.duration ? au.currentTime/au.duration : 0;
+  for(let k=0;k<n;k++){
+    const v = peaks.length ? peaks[Math.floor(k/n*peaks.length)]/100 : .3;
+    const bh = Math.max(2, v*h);
+    c.fillStyle = (k/n) < p ? '#ECEAE4' : 'rgba(236,234,228,.22)';
+    c.fillRect(k*(bar+gap),(h-bh)/2,bar,bh);
+  }
+}
+window.addEventListener('resize',draw);
+
+/* Night curve: where each moment sits in the sleep cycle.
+   Rows follow a clinical hypnogram: awake, REM, N1, N2, N3 (deepest).
+   The music's loudness only shapes it: louder moments pull the line toward the surface. */
+const svgNS='http://www.w3.org/2000/svg', curve=document.getElementById('curve');
+const durs=TRACKS.map((t,i)=>(INFO.tracks[i]||{}).dur||200), TOTAL=durs.reduce((a,b)=>a+b,0);
+const starts=durs.map((d,i)=>durs.slice(0,i).reduce((a,b)=>a+b,0));
+const ROWS=[['Awake'],['Asleep']];
+const TAGS=['Falling asleep','Asleep','Deep sleep','REM · nightmare','Awake'];
+const lerp=(a,b,x)=>a+(b-a)*Math.max(0,Math.min(1,x)), ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+/* base depth for each track (0 = awake ... 4 = N3), f = position in the track 0..1 */
+const BASE=[
+  f=>lerp(0.1,1.6,ease(f/0.9)),                                  /* Restless: struggling to fall asleep */
+  f=>lerp(1.6,2.9,ease(f)),                                      /* Descent: sinking */
+  f=>f<0.85?lerp(2.9,4.0,ease(f/0.35)):lerp(4.0,3.3,ease((f-0.85)/0.15)), /* Slack Water: deepest */
+  f=>f<0.97?lerp(3.3,1.4,ease(f/0.12)):lerp(1.4,0.0,(f-0.97)/0.03),        /* Intruder: REM, sudden awakening */
+  f=>lerp(0.35,0.0,ease(f/0.5)),                                 /* Thaw: awake */
+];
+const PULL=[0.9,0.45,0.25,0.5,0.3];  /* how much loudness can lift the line, per track */
+const series=[];
+TRACKS.forEach((t,i)=>{
+  const lu=(INFO.tracks[i]||{}).lufs||[], n=lu.length||Math.round(durs[i]);
+  const tI=(INFO.tracks[i]||{}).I??-10;
+  for(let k=0;k<n;k++){
+    const f=k/n, v=lu.length?Math.max(-30,lu[k]):tI;
+    let lift=Math.max(-0.5,Math.min(1,(v-tI)/6))*PULL[i]; if(i===4) lift=Math.max(0,lift);   /* relative to the track's own loudness */
+    series.push({t:starts[i]+k*durs[i]/n, d:Math.max(0,Math.min(4,BASE[i](f)-lift)), i});
+  }
+});
+/* gentle smoothing, kept tight around the awakening at the end of Intruder */
+(function(){ const src=series.map(p=>p.d); const iEnd=series.findIndex(p=>p.i===4);
+  series.forEach((p,k)=>{ if(Math.abs(k-iEnd)<4) return; let a=0,w=0; for(let q=-8;q<=8;q++){ const m=k+q; if(m<0||m>=src.length) continue; if((m<iEnd)!==(k<iEnd)) continue; const g=Math.exp(-(q*q)/18); a+=src[m]*g; w+=g; } p.d=a/w; }); })();
+let C={};
+const el=(n,a,p)=>{ const e=document.createElementNS(svgNS,n); for(const k in a) e.setAttribute(k,a[k]); (p||curve).appendChild(e); return e; };
+function smoothPath(pts){ /* Catmull-Rom to cubic Bezier */
+  if(!pts.length) return '';
+  let d=`M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+  for(let k=0;k<pts.length-1;k++){ const p0=pts[k-1]||pts[k], p1=pts[k], p2=pts[k+1], p3=pts[k+2]||p2;
+    d+=`C${(p1[0]+(p2[0]-p0[0])/6).toFixed(1)},${(p1[1]+(p2[1]-p0[1])/6).toFixed(1)} ${(p2[0]-(p3[0]-p1[0])/6).toFixed(1)},${(p2[1]-(p3[1]-p1[1])/6).toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`; }
+  return d;
+}
+function buildCurve(){
+  curve.innerHTML='';
+  const w=curve.clientWidth, h=curve.clientHeight; if(!w||!series.length) return;
+  const small=w<560, L=small?54:84, R=4, T=34, B=small?30:34;
+  const xOf=t=>L+t/TOTAL*(w-L-R), yOf=d=>T+d/4*(h-T-B);
+  /* REM band: Intruder, set apart with a fine hatch */
+  { const x1=xOf(starts[3]), x2=xOf(starts[3]+durs[3]);
+    const pat=el('pattern',{id:'hatch',width:5,height:5,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'}); el('line',{x1:0,y1:0,x2:0,y2:5,stroke:'rgba(236,234,228,.2)','stroke-width':1},pat);
+    el('rect',{x:x1,y:T-6,width:x2-x1,height:h-B-T+6,fill:'url(#hatch)'});
+    el('line',{class:'remedge',x1,x2:x1,y1:T-6,y2:h-B}); el('line',{class:'remedge',x1:x2,x2,y1:T-6,y2:h-B});
+    el('line',{class:'remedge',x1,x2,y1:T-6,y2:T-6});
+    const rl=el('text',{class:'rem',x:x1+8,y:T+12}); rl.textContent='REM';
+    C.remBand=[x1,x2]; }
+  [[0,'AWAKE'],[4,'ASLEEP']].forEach(([r,lab])=>{ el('line',{class:'grid',x1:L,x2:w-R,y1:yOf(r),y2:yOf(r)}); const tx=el('text',{class:'ax',x:0,y:yOf(r)+3.5}); tx.textContent=lab; });
+  const step=Math.max(1,Math.round(series.length/(w/2.5)));
+  const pts=series.filter((p,k)=>k%step===0||k===series.length-1).map(p=>[xOf(p.t),yOf(p.d)]);
+  const d=smoothPath(pts);
+  el('path',{class:'area',d:d+`L${pts[pts.length-1][0]},${h-B}L${pts[0][0]},${h-B}Z`});
+  { const [rx1,rx2]=C.remBand; const cp=el('clipPath',{id:'rem-clip'}); el('rect',{x:rx1,y:0,width:rx2-rx1,height:h},cp);
+    el('path',{class:'remarea',d:d+`L${pts[pts.length-1][0]},${h-B}L${pts[0][0]},${h-B}Z`,'clip-path':'url(#rem-clip)'}); }
+  el('path',{class:'line',d});
+  const clip=el('clipPath',{id:'played-clip'}); C.clipRect=el('rect',{x:0,y:0,width:0,height:h},clip);
+  el('path',{class:'played',d,'clip-path':'url(#played-clip)'});
+  C.groups=[];
+  TRACKS.forEach((t,i)=>{
+    const x1=xOf(starts[i]), x2=xOf(starts[i]+durs[i]);
+    if(i) el('line',{class:'sep',x1,x2:x1,y1:T-6,y2:h-B+6});
+    const g=el('g',{class:'trk',tabindex:0,role:'button','aria-label':'Play '+t.title});
+    el('rect',{class:'hit',x:x1,y:0,width:x2-x1,height:h},g);
+    const tn=el('text',{class:'tn',x:x1+8,y:h-B+22},g); tn.textContent=small?t.n:t.title.toUpperCase();
+    g.addEventListener('click',e=>{ const r=curve.getBoundingClientRect(); const tt=((e.clientX-r.left)-L)/(w-L-R)*TOTAL-starts[i];
+      if(cur!==i){ load(i); au.play(); } else if(au.paused) au.play();
+      if(tt>2 && tt<durs[i]){ const go=()=>{ au.currentTime=tt; au.removeEventListener('loadedmetadata',go); }; au.readyState>0?go():au.addEventListener('loadedmetadata',go); } });
+    g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); toggle(i); } });
+    C.groups.push(g);
+  });
+  C.ph=el('line',{class:'ph',x1:-9,x2:-9,y1:T-6,y2:h-B}); C.dot=el('circle',{class:'dot',r:3,cx:-9,cy:-9});
+  C.tag=el('g',{class:'tag',transform:'translate(-300,-300)'}); C.tagR=el('rect',{x:0,y:0,width:120,height:22},C.tag); C.tagT=el('text',{x:8,y:15},C.tag);
+  C.xOf=xOf; C.yOf=yOf; C.w=w; C.R=R; C.L=L; C.T=T;
+  updCurve();
+}
+function depthAt(t){ let lo=0,hi=series.length-1; while(lo<hi){ const m=(lo+hi)>>1; series[m].t<t?lo=m+1:hi=m; } return series[lo]?series[lo].d:0; }
+function updCurve(){
+  if(!C.groups) return;
+  C.groups.forEach((g,i)=>g.classList.toggle('on',i===cur));
+  if(cur<0) return;
+  const t=starts[cur]+(au.currentTime||0), x=C.xOf(t), dd=depthAt(t), y=C.yOf(dd);
+  C.clipRect.setAttribute('width',Math.max(0,x));
+  C.ph.setAttribute('x1',x); C.ph.setAttribute('x2',x); C.dot.setAttribute('cx',x); C.dot.setAttribute('cy',y);
+  const ct=au.currentTime||0;
+  C.tagT.textContent=(cur===3 && ct>durs[3]*0.985 ? 'Waking up' : TAGS[cur]).toUpperCase();
+  const tw=C.tagT.getComputedTextLength()+16; C.tagR.setAttribute('width',tw);
+  const tx=Math.min(C.w-C.R-tw,Math.max(C.L,x-tw/2)); C.tag.setAttribute('transform',`translate(${tx},${C.T-34})`);
+}
+buildCurve(); window.addEventListener('resize',buildCurve);
+au.addEventListener('timeupdate',updCurve); au.addEventListener('play',updCurve);
+
+/* Download all: joins the 5 FLACs and the cover into one ZIP, in the browser */
+const btn=document.getElementById('dl'), note=document.getElementById('dlnote');
+if(INFO.flacTotalMB) document.getElementById('dlsize').textContent = `24-bit FLAC · ${INFO.flacTotalMB} MB · with artwork`;
+function saveBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); }
+function oneByOne(){
+  note.textContent='Downloading the tracks one by one…';
+  TRACKS.forEach((t,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href='flac/'+encodeURIComponent(t.file)+'.flac'; a.download=''; document.body.appendChild(a); a.click(); a.remove(); }, i*900));
+}
+btn.onclick = async ()=>{
+  if(btn.disabled) return;
+  if(!window.fflate || location.protocol==='file:'){ oneByOne(); return; }
+  btn.disabled=true;
+  try{
+    const files=[...TRACKS.map(t=>({url:'flac/'+encodeURIComponent(t.file)+'.flac', name:t.file+'.flac'})),{url:'cover.jpg',name:'cover.jpg'}];
+    const total = INFO.flacTotalBytes || 0; let got=0;
+    const parts=[]; const zip=new fflate.Zip((err,chunk)=>{ if(err) throw err; parts.push(chunk); });
+    for(const f of files){
+      const res=await fetch(f.url); if(!res.ok) throw new Error(f.url);
+      const entry=new fflate.ZipPassThrough('Lost Luke - Thin Walls/'+f.name); zip.add(entry);
+      const rd=res.body.getReader();
+      for(;;){ const {done,value}=await rd.read(); if(done) break; got+=value.length; entry.push(value);
+        note.textContent = total ? `Preparing ZIP… ${Math.min(99,Math.round(got/total*100))}%` : `Preparing ZIP… ${Math.round(got/1048576)} MB`; }
+      entry.push(new Uint8Array(0),true);
+    }
+    zip.end();
+    saveBlob(new Blob(parts,{type:'application/zip'}),'Lost Luke - Thin Walls (FLAC 24 bit).zip');
+    note.textContent='Done. The ZIP is in your downloads.';
+  }catch(e){ console.error(e); oneByOne(); }
+  btn.disabled=false;
+};
+</script>
+</body>
+</html>
