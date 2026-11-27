@@ -40,6 +40,13 @@ h1{font-size:clamp(40px,6.4vw,72px);font-weight:700;letter-spacing:.14em;line-he
 .dl b{font-size:14px;font-weight:700}
 .dl span{font-size:11px;opacity:.7}
 .dl[disabled]{cursor:progress}
+.pick{display:none;margin:18px 0 0;border-top:1px solid var(--line)}
+.pick.open{display:block}
+.pick a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 2px;border-bottom:1px solid var(--line);text-decoration:none;font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase}
+.pick a span{font-weight:400;color:var(--mute);letter-spacing:.08em;font-size:12px;white-space:nowrap}
+.pick a:focus-visible{outline:1px solid var(--paper);outline-offset:2px}
+.pick p{font-size:12px;color:var(--mute);letter-spacing:.04em;line-height:1.6;margin:14px 0 0;text-transform:none}
+.pick button{font-size:12px;color:var(--mute);letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px;margin-top:10px}
 .dlnote{font-size:11px;color:var(--mute);margin:14px 0 0;min-height:1.4em;letter-spacing:.08em}
 
 .tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -118,6 +125,7 @@ footer img{height:18px;opacity:.8}
         <b>Download all</b>
         <span id="dlsize">24-bit FLAC · with artwork</span>
       </button>
+      <div class="pick" id="pick"></div>
       <p class="dlnote" id="dlnote"></p>
     </div>
   </section>
@@ -326,7 +334,20 @@ function oneByOne(){
   note.textContent='Downloading the tracks one by one…';
   TRACKS.forEach((t,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href='flac/'+encodeURIComponent(t.file)+'.flac'; a.download=''; document.body.appendChild(a); a.click(); a.remove(); }, i*900));
 }
-btn.onclick = async ()=>{
+/* Phones: a ZIP is awkward to unpack into a music library, so offer the five FLAC files one by one */
+const SIZES=[38002402,41361039,27950094,48990750,23189163];
+const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height) < 820;
+const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
+const pick=document.getElementById('pick');
+pick.innerHTML = TRACKS.map((t,i)=>`<a href="flac/${encodeURIComponent(t.file)}.flac" download>${t.n} · ${t.title}<span>FLAC · ${Math.round(SIZES[i]/1048576)} MB ↓</span></a>`).join('')
+  + `<p>${isIOS ? 'On iPhone the files are saved in the Files app, under Downloads, and play from there with cover and titles.' : 'On Android the files are saved in Downloads and show up in most music apps with cover and titles.'}</p>`
+  + `<button type="button" id="zipbtn">Or download everything as one ZIP (${INFO.flacTotalMB||171} MB)</button>`;
+document.getElementById('zipbtn').onclick = ()=>zipAll();
+btn.onclick = ()=>{
+  if(isPhone){ const o=pick.classList.toggle('open'); btn.setAttribute('aria-expanded',o); return; }
+  zipAll();
+};
+async function zipAll(){
   if(btn.disabled) return;
   if(!window.fflate || location.protocol==='file:'){ oneByOne(); return; }
   btn.disabled=true;
