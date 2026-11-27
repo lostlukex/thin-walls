@@ -47,6 +47,12 @@ h1{font-size:clamp(40px,6.4vw,72px);font-weight:700;letter-spacing:.14em;line-he
 .pick a:focus-visible{outline:1px solid var(--paper);outline-offset:2px}
 .pick p{font-size:12px;color:var(--mute);letter-spacing:.04em;line-height:1.6;margin:14px 0 0;text-transform:none}
 .pick button{font-size:12px;color:var(--mute);letter-spacing:.06em;text-decoration:underline;text-underline-offset:3px;margin-top:10px}
+.vol{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 18px;margin:0 0 18px;font-size:12px;color:var(--mute);letter-spacing:.06em}
+.vol b{font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--mute);font-size:11px}
+.vol button{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--mute);padding:4px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s}
+.vol button:hover,.vol button:focus-visible{color:var(--paper);outline:none}
+.vol button[aria-pressed=true]{color:var(--paper);border-bottom-color:var(--paper)}
+.vol span{flex-basis:100%;font-size:12px;line-height:1.6;max-width:62ch}
 .dlnote{font-size:11px;color:var(--mute);margin:14px 0 0;min-height:1.4em;letter-spacing:.08em}
 
 .tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -135,6 +141,12 @@ footer img{height:18px;opacity:.8}
     <svg id="curve" role="group" aria-label="Sleep depth across the five tracks"></svg>
   </section>
 
+  <div class="vol" role="group" aria-label="Volume">
+    <b>Volume</b>
+    <button type="button" id="vNorm" aria-pressed="true">Levelled</button>
+    <button type="button" id="vOrig" aria-pressed="false">As mastered</button>
+    <span id="vNote">Every track plays at the same loudness, like on streaming services.</span>
+  </div>
   <ol class="tracks" id="tracks"></ol>
 
   <footer class="caps">
@@ -162,6 +174,8 @@ const PAUSE = '<svg viewBox="0 0 14 14"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z"/>
 const DL = '<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7.5 8 11.5l4-4M2.5 14h11"/></svg>';
 const fmt = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '';
 const au = document.getElementById('au');
+/* Volume: levelled (-14 LUFS, like streaming) or as mastered */
+let NORM = true; try{ NORM = localStorage.getItem('tw-vol')!=='orig'; }catch(e){}
 const list = document.getElementById('tracks');
 let cur = -1;
 
@@ -192,7 +206,7 @@ function toggle(i){
 function load(i){
   if(cur>=0) rows[cur].classList.remove('on');
   cur=i; const t=TRACKS[i];
-  au.src = 'audio/'+encodeURIComponent(t.file)+'.m4a';
+  au.src = (NORM?'audio/':'audio-orig/')+encodeURIComponent(t.file)+'.m4a';
   rows[i].classList.add('on');
   requestAnimationFrame(draw);
   if('mediaSession' in navigator){
@@ -326,6 +340,17 @@ function updCurve(){
 buildCurve(); window.addEventListener('resize',buildCurve);
 au.addEventListener('timeupdate',updCurve); au.addEventListener('play',updCurve);
 
+function setNorm(n){
+  NORM=n; try{ localStorage.setItem('tw-vol', n?'norm':'orig'); }catch(e){}
+  document.getElementById('vNorm').setAttribute('aria-pressed',n); document.getElementById('vOrig').setAttribute('aria-pressed',!n);
+  document.getElementById('vNote').textContent = n ? 'Every track plays at the same loudness, like on streaming services.' : 'The tracks play as mastered, with the original jumps in loudness between them.';
+  if(cur>=0){ const t=au.currentTime, playing=!au.paused; au.src=(NORM?'audio/':'audio-orig/')+encodeURIComponent(TRACKS[cur].file)+'.m4a';
+    const go=()=>{ au.currentTime=t; if(playing) au.play(); au.removeEventListener('loadedmetadata',go); }; au.addEventListener('loadedmetadata',go); au.load(); }
+}
+document.getElementById('vNorm').onclick=()=>setNorm(true);
+document.getElementById('vOrig').onclick=()=>setNorm(false);
+if(!NORM) setNorm(false);
+
 /* Download all: joins the 5 FLACs and the cover into one ZIP, in the browser */
 const btn=document.getElementById('dl'), note=document.getElementById('dlnote');
 if(INFO.flacTotalMB) document.getElementById('dlsize').textContent = `24-bit FLAC · ${INFO.flacTotalMB} MB · with artwork`;
@@ -335,7 +360,7 @@ function oneByOne(){
   TRACKS.forEach((t,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href='flac/'+encodeURIComponent(t.file)+'.flac'; a.download=''; document.body.appendChild(a); a.click(); a.remove(); }, i*900));
 }
 /* Phones: a ZIP is awkward to unpack into a music library, so offer the five FLAC files one by one */
-const SIZES=[38002402,41361039,27950094,48990750,23189163];
+const SIZES=[38121524,42417781,28923448,48983683,25071930];
 const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height) < 820;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const pick=document.getElementById('pick');
