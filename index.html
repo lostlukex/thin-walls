@@ -360,7 +360,7 @@ function oneByOne(){
   TRACKS.forEach((t,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href='flac/'+encodeURIComponent(t.file)+'.flac'; a.download=''; document.body.appendChild(a); a.click(); a.remove(); }, i*900));
 }
 /* Phones: a ZIP is awkward to unpack into a music library, so offer the five FLAC files one by one */
-const SIZES=[38121524,42417781,28923448,48983683,25071930];
+const SIZES=[38523725,42819982,29325649,49385884,25474131];
 const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height) < 820;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const pick=document.getElementById('pick');
@@ -377,7 +377,7 @@ async function zipAll(){
   if(!window.fflate || location.protocol==='file:'){ oneByOne(); return; }
   btn.disabled=true;
   try{
-    const files=[...TRACKS.map(t=>({url:'flac/'+encodeURIComponent(t.file)+'.flac', name:t.file+'.flac'})),{url:'cover.jpg',name:'cover.jpg'}];
+    const files=[...TRACKS.map(t=>({url:'flac/'+encodeURIComponent(t.file)+'.flac', name:t.file+'.flac'})),{url:'cover.png',name:'cover.png'}];
     const total = INFO.flacTotalBytes || 0; let got=0;
     const parts=[]; const zip=new fflate.Zip((err,chunk)=>{ if(err) throw err; parts.push(chunk); });
     for(const f of files){
