@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Thin Walls · Lost Luke</title>
-<meta name="description" content="Thin Walls, an EP by Lost Luke. Listen and download in 24-bit FLAC.">
+<meta name="description" content="Thin Walls, an EP by Lost Luke. Listen and download in 24-bit lossless (FLAC or ALAC).">
 <meta name="theme-color" content="#0C0C0B">
 <meta property="og:title" content="Thin Walls · Lost Luke">
 <meta property="og:description" content="An EP in five movements. Listen and download in high quality.">
@@ -53,6 +53,7 @@ h1{font-size:clamp(40px,6.4vw,72px);font-weight:700;letter-spacing:.14em;line-he
 .vol button:hover,.vol button:focus-visible{color:var(--paper);outline:none}
 .vol button[aria-pressed=true]{color:var(--paper);border-bottom-color:var(--paper)}
 .vol span{flex-basis:100%;font-size:12px;line-height:1.6;max-width:62ch}
+.fmt{margin:18px 0 0}
 .dlnote{font-size:11px;color:var(--mute);margin:14px 0 0;min-height:1.4em;letter-spacing:.08em}
 
 .tracks{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -131,6 +132,11 @@ footer img{height:18px;opacity:.8}
         <b>Download all</b>
         <span id="dlsize">24-bit FLAC · with artwork</span>
       </button>
+      <div class="vol fmt" role="group" aria-label="Download format">
+        <b>Format</b>
+        <button type="button" id="fFlac" aria-pressed="true">FLAC</button>
+        <button type="button" id="fAlac" aria-pressed="false">ALAC · Apple</button>
+      </div>
       <div class="pick" id="pick"></div>
       <p class="dlnote" id="dlnote"></p>
     </div>
@@ -174,6 +180,13 @@ const PAUSE = '<svg viewBox="0 0 14 14"><path d="M3 1.5h3v11H3zM8 1.5h3v11H8z"/>
 const DL = '<svg viewBox="0 0 16 16"><path d="M8 2v9M4 7.5 8 11.5l4-4M2.5 14h11"/></svg>';
 const fmt = s => isFinite(s) ? Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0') : '';
 const au = document.getElementById('au');
+/* Download format: FLAC, or ALAC (.m4a) which Apple devices read fully, cover included. Same audio, bit for bit. */
+const FORMATS={flac:{dir:'flac',ext:'flac',label:'FLAC',sizes:[38523725,42819982,29325649,49385884,25474131]},
+               alac:{dir:'alac',ext:'m4a',label:'ALAC',sizes:[39468380,43603191,31614431,48978237,27486329]}};
+const isApple=/Mac|iPhone|iPad|iPod/.test(navigator.platform||'')||/iPhone|iPad|Macintosh/.test(navigator.userAgent);
+let FMT=isApple?'alac':'flac'; try{ const f=localStorage.getItem('tw-fmt'); if(f&&FORMATS[f]) FMT=f; }catch(e){}
+const fileUrl=i=>FORMATS[FMT].dir+'/'+encodeURIComponent(TRACKS[i].file)+'.'+FORMATS[FMT].ext;
+const fmtMB=()=>Math.round((FORMATS[FMT].sizes.reduce((a,b)=>a+b,0)+640090)/1048576);
 /* Volume: levelled (-14 LUFS, like streaming) or as mastered */
 let NORM = true; try{ NORM = localStorage.getItem('tw-vol')!=='orig'; }catch(e){}
 const list = document.getElementById('tracks');
@@ -188,7 +201,7 @@ TRACKS.forEach((t,i)=>{
     <span class="num">${t.n}</span>
     <span class="name"><b class="caps">${t.title}</b><i class="caps">${t.sub}</i></span>
     <span class="time">${fmt(info.dur)}</span>
-    <a class="one" href="flac/${encodeURIComponent(t.file)}.flac" download aria-label="Download ${t.title} (FLAC)">${DL}</a>
+    <a class="one" href="${fileUrl(i)}" download aria-label="Download ${t.title}">${DL}</a>
     <canvas class="wave" aria-hidden="true"></canvas>`;
   li.querySelector('.play').onclick = ()=> toggle(i);
   const cv = li.querySelector('.wave');
@@ -353,21 +366,28 @@ if(!NORM) setNorm(false);
 
 /* Download all: joins the 5 FLACs and the cover into one ZIP, in the browser */
 const btn=document.getElementById('dl'), note=document.getElementById('dlnote');
-if(INFO.flacTotalMB) document.getElementById('dlsize').textContent = `24-bit FLAC · ${INFO.flacTotalMB} MB · with artwork`;
+
 function saveBlob(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000); }
 function oneByOne(){
   note.textContent='Downloading the tracks one by one…';
-  TRACKS.forEach((t,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href='flac/'+encodeURIComponent(t.file)+'.flac'; a.download=''; document.body.appendChild(a); a.click(); a.remove(); }, i*900));
+  TRACKS.forEach((t,i)=>setTimeout(()=>{ const a=document.createElement('a'); a.href=fileUrl(i); a.download=''; document.body.appendChild(a); a.click(); a.remove(); }, i*900));
 }
 /* Phones: a ZIP is awkward to unpack into a music library, so offer the five FLAC files one by one */
-const SIZES=[38523725,42819982,29325649,49385884,25474131];
 const isPhone = matchMedia('(pointer:coarse)').matches && Math.min(screen.width,screen.height) < 820;
 const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform==='MacIntel' && navigator.maxTouchPoints>1);
 const pick=document.getElementById('pick');
-pick.innerHTML = TRACKS.map((t,i)=>`<a href="flac/${encodeURIComponent(t.file)}.flac" download>${t.n} · ${t.title}<span>FLAC · ${Math.round(SIZES[i]/1048576)} MB ↓</span></a>`).join('')
+function renderDl(){
+document.getElementById('dlsize').textContent = `24-bit ${FORMATS[FMT].label} · ${fmtMB()} MB · with artwork`;
+document.getElementById('fFlac').setAttribute('aria-pressed',FMT==='flac'); document.getElementById('fAlac').setAttribute('aria-pressed',FMT==='alac');
+rows.forEach((r,i)=>{ r.querySelector('.one').href=fileUrl(i); });
+pick.innerHTML = TRACKS.map((t,i)=>`<a href="${fileUrl(i)}" download>${t.n} · ${t.title}<span>${FORMATS[FMT].label} · ${Math.round(FORMATS[FMT].sizes[i]/1048576)} MB ↓</span></a>`).join('')
   + `<p>${isIOS ? 'On iPhone the files are saved in the Files app, under Downloads, and play from there with cover and titles.' : 'On Android the files are saved in Downloads and show up in most music apps with cover and titles.'}</p>`
-  + `<button type="button" id="zipbtn">Or download everything as one ZIP (${INFO.flacTotalMB||171} MB)</button>`;
+  + `<button type="button" id="zipbtn">Or download everything as one ZIP (${fmtMB()} MB)</button>`;
 document.getElementById('zipbtn').onclick = ()=>zipAll();
+}
+const setFmt=f=>{ FMT=f; try{ localStorage.setItem('tw-fmt',f); }catch(e){} renderDl(); };
+document.getElementById('fFlac').onclick=()=>setFmt('flac'); document.getElementById('fAlac').onclick=()=>setFmt('alac');
+renderDl();
 btn.onclick = ()=>{
   if(isPhone){ const o=pick.classList.toggle('open'); btn.setAttribute('aria-expanded',o); return; }
   zipAll();
@@ -377,8 +397,8 @@ async function zipAll(){
   if(!window.fflate || location.protocol==='file:'){ oneByOne(); return; }
   btn.disabled=true;
   try{
-    const files=[...TRACKS.map(t=>({url:'flac/'+encodeURIComponent(t.file)+'.flac', name:t.file+'.flac'})),{url:'cover.png',name:'cover.png'}];
-    const total = INFO.flacTotalBytes || 0; let got=0;
+    const files=[...TRACKS.map((t,i)=>({url:fileUrl(i), name:t.file+'.'+FORMATS[FMT].ext})),{url:'cover.png',name:'cover.png'}];
+    const total = FORMATS[FMT].sizes.reduce((a,b)=>a+b,0)+640090; let got=0;
     const parts=[]; const zip=new fflate.Zip((err,chunk)=>{ if(err) throw err; parts.push(chunk); });
     for(const f of files){
       const res=await fetch(f.url); if(!res.ok) throw new Error(f.url);
@@ -389,7 +409,7 @@ async function zipAll(){
       entry.push(new Uint8Array(0),true);
     }
     zip.end();
-    saveBlob(new Blob(parts,{type:'application/zip'}),'Lost Luke - Thin Walls (FLAC 24 bit).zip');
+    saveBlob(new Blob(parts,{type:'application/zip'}),`Lost Luke - Thin Walls (${FORMATS[FMT].label} 24 bit).zip`);
     note.textContent='Done. The ZIP is in your downloads.';
   }catch(e){ console.error(e); oneByOne(); }
   btn.disabled=false;
