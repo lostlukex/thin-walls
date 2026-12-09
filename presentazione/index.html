@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Thin Walls – Discussione di tesi</title>
+<style>@font-face{font-family:'Inter';font-weight:200;src:url(fonts/inter-latin-200-normal.woff2)}@font-face{font-family:'Inter';font-weight:400;src:url(fonts/inter-latin-400-normal.woff2)}@font-face{font-family:'Inter';font-weight:600;src:url(fonts/inter-latin-600-normal.woff2)}@font-face{font-family:'Inter';font-weight:700;src:url(fonts/inter-latin-700-normal.woff2)}
+* { margin: 0 }
+html, body { height: 100%; background: #000; overflow: hidden }
+body { font: 32px/1.2 'Inter', Arial, sans-serif }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: center center }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; box-sizing: border-box; isolation: isolate; opacity: 0; visibility: hidden; transition: opacity 700ms ease, visibility 0s linear 700ms }
+#stage > section.on { opacity: 1; visibility: visible; transition: opacity 700ms ease, visibility 0s }
+#stage > section:not(.on) .in { animation: none }
+aside { display: none }
+h1 { font-size: 96px; font-weight: 600 } h2 { font-size: 64px; font-weight: 600 }
+video.vid { cursor: pointer }
+#notes { position: fixed; left: 0; right: 0; bottom: 0; max-height: 45%; overflow: auto; background: rgba(12,12,11,.96); color: #ECEAE4; font: 18px/1.5 Inter, Arial, sans-serif; padding: 20px 32px; white-space: pre-wrap; display: none; border-top: 1px solid #444 }
+#help { position: fixed; right: 16px; bottom: 12px; color: #555; font: 12px Inter, Arial, sans-serif }
+/* Thin Walls – palette e regole condivise */
+:root {
+  --ink: #0C0C0B;
+  --ink-2: #141412;
+  --paper: #ECEAE4;
+  --mute: #9C998F;
+  --line: rgba(236, 234, 228, 0.45);
+}
+
+body {
+  font-family: 'Inter', Arial, sans-serif;
+  color: var(--paper);
+}
+
+section {
+  counter-increment: page;
+  background: var(--ink);
+  color: var(--paper);
+  padding: 128px 128px 160px;
+  box-sizing: border-box;
+}
+
+/* Intestazione piccola: nome e titolo */
+.hdr-name, .hdr-title {
+  position: absolute;
+  top: 56px;
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+  margin: 0;
+}
+.hdr-name { left: 128px; width: 400px; }
+.hdr-title { left: 760px; width: 400px; text-align: center; }
+
+/* Numero di pagina */
+.pg {
+  position: absolute;
+  right: 128px;
+  bottom: 64px;
+  width: 80px;
+  height: 30px;
+  text-align: right;
+  font-size: 24px;
+  color: var(--paper);
+  text-shadow: 0 0 12px rgba(12, 12, 11, 0.9);
+}
+
+
+/* Tipi di testo */
+.title-xl {
+  font-size: 96px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  margin: 0;
+}
+.title-l {
+  font-size: 72px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  margin: 0;
+}
+.title-m {
+  font-size: 56px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.15;
+  margin: 0;
+}
+.head {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  margin: 0;
+}
+.body {
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.6;
+  margin: 0;
+}
+.small {
+  font-size: 24px;
+  font-weight: 400;
+  letter-spacing: 0.14em;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* Copertina e chiusura */
+.cover {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 128px;
+}
+.cover .bg {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+  object-fit: cover;
+  opacity: 0.32;
+}
+.cover .logo-ied {
+  position: absolute;
+  left: 96px;
+  top: 72px;
+  width: 152px;
+  height: 52px;
+  object-fit: contain;
+}
+.cover .logo-py {
+  position: absolute;
+  left: 1616px;
+  top: 72px;
+  width: 208px;
+  height: 52px;
+  object-fit: contain;
+}
+.cover-mid {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+  margin-top: -40px;
+}
+.info-l, .info-r {
+  position: absolute;
+  bottom: 88px;
+  font-size: 24px;
+  letter-spacing: 0.08em;
+  line-height: 1.45;
+  color: var(--mute);
+  margin: 0;
+}
+.info-l { left: 96px; width: 640px; }
+.info-r { left: 1104px; width: 720px; text-align: right; }
+
+/* Contenuti */
+.toc-img {
+  position: absolute;
+  left: 1008px;
+  top: 0;
+  width: 912px;
+  height: 1080px;
+  object-fit: cover;
+}
+.toc {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 100%;
+  width: 760px;
+  gap: 64px;
+}
+.toc ul {
+  margin: 0;
+  padding-left: 32px;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+}
+.toc li { margin-bottom: 40px; }
+
+/* Divisori */
+.divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 36px;
+}
+.divider .strip {
+  width: 1240px;
+  height: 255px;
+  object-fit: cover;
+}
+
+/* Immagine + testo */
+.split {
+  display: flex;
+  align-items: center;
+  gap: 120px;
+  height: 100%;
+}
+.split .pic {
+  height: 720px;
+  object-fit: cover;
+}
+.split .txt {
+  display: flex;
+  flex-direction: column;
+  gap: 40px;
+  width: 920px;
+}
+.words {
+  display: flex;
+  gap: 80px;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+}
+.words p { margin: 0; font-size: 24px; }
+
+/* Cornice teorica */
+.theory {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.theory .glow {
+  position: absolute;
+  left: 660px;
+  top: 220px;
+  width: 600px;
+  height: 604px;
+  object-fit: cover;
+}
+.theory-row {
+  display: flex;
+  justify-content: center;
+  gap: 120px;
+  text-align: center;
+}
+.theory-row div {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  align-items: center;
+}
+
+/* Tracklist */
+.curve {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 1920px;
+  height: 1080px;
+}
+.trk {
+  position: absolute;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  margin: 0;
+}
+
+/* Mix come racconto */
+.mix {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  text-align: center;
+}
+.choke {
+  font-size: 96px;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  margin: 0 0 72px;
+}
+.open {
+  font-size: 96px;
+  font-weight: 200;
+  letter-spacing: 32px;
+  margin: 0;
+}
+
+/* Video */
+.video-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+}
+.video-box {
+  width: 1280px;
+  height: 720px;
+  border: 2px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--ink-2);
+}
+
+/* Conclusione */
+.end-img {
+  position: absolute;
+  left: 640px;
+  top: 0;
+  width: 1280px;
+  height: 1080px;
+  object-fit: cover;
+  opacity: 0.85;
+}
+.end-fade {
+  position: absolute;
+  left: 640px;
+  top: 0;
+  width: 720px;
+  height: 1080px;
+  background: linear-gradient(90deg, #0C0C0B 0%, rgba(12, 12, 11, 0) 100%);
+}
+.end-txt {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 40px;
+  height: 100%;
+  width: 760px;
+}
+
+/* Movimento: comparsa morbida all'arrivo */
+@keyframes fadein {
+  from { opacity: 0; }
+}
+.in {
+  animation: fadein 900ms ease-out both;
+  animation-delay: calc(var(--i, 0) * 220ms);
+}
+
+/* Tecniche */
+.tech {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.trk-sub {
+  position: absolute;
+  font-size: 24px;
+  letter-spacing: 0.14em;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* Video nelle slide */
+.video-wrap { flex-direction: column; gap: 28px; }
+.vid {
+  width: 1280px;
+  height: 720px;
+  object-fit: contain;
+  background: var(--ink-2);
+}
+.vid-cap { text-align: center; }
+
+/* Assi della curva del sonno */
+.ax {
+  position: absolute;
+  font-size: 24px;
+  letter-spacing: 0.16em;
+  color: var(--mute);
+  margin: 0;
+}
+
+/* Slide 4: due lati di un muro sottile */
+.wall {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 96px;
+  height: 100%;
+}
+.wall .side {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  width: 620px;
+}
+.wall .body { line-height: 2; }
+.wall-line {
+  width: 2px;
+  height: 520px;
+  background: var(--line);
+}
+.wall .side-l { align-items: flex-end; text-align: right; }
+
+/* Slide video più grandi */
+.vslide { padding: 104px 0 96px; }
+.vslide .video-wrap { gap: 20px; }
+.vslide .vid { width: 1440px; height: 810px; }
+.vslide .vid-cap { color: var(--paper); font-weight: 600; }
+
+/* Mix: barre di loudness */
+.mix2 { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
+.mix2-head { display: flex; flex-direction: column; gap: 16px; }
+.bars { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; }
+.bars .col { display: flex; flex-direction: column; align-items: center; gap: 16px; width: 320px; text-align: center; }
+.bars .bar { width: 120px; background: rgba(236, 234, 228, 0.35); }
+.bars .bar.hard { background: var(--paper); }
+.bars .bar.soft { background: transparent; border: 2px solid var(--paper); box-sizing: border-box; }
+.bars .tag { font-size: 24px; font-weight: 700; letter-spacing: 0.16em; margin: 0; min-height: 30px; }
+.bars .open-t { font-weight: 200; letter-spacing: 0.3em; }
+.bars .trk-n { font-size: 24px; font-weight: 600; letter-spacing: 0.14em; margin: 0; }
+.bars .small { white-space: nowrap; }
+
+/* Video a tutto schermo: il video porta già intestazione e titolo */
+.vfull { padding: 0 !important; }
+.vfull .hdr-name, .vfull .hdr-title, .vfull .vid-cap, .vfull .pg { display: none; }
+.vfull .video-wrap { gap: 0; height: 100%; }
+.vfull .vid { width: 1920px; height: 1080px; background: transparent; }
+</style></head>
+<body><div id="stage">
+<section id="cover" class="cover" data-transition="fade">
+<img class="bg" src="media/c3d8f7ce2cdaecc9d0494d0b30cdb715.jpg" alt="">
+<img class="logo-ied" src="media/dd5c516d6baec32e15505338561994cc.png" alt="IED">
+<img class="logo-py" src="media/336cf8dead02d3ecfd20853dabb5cc79.png" alt="Pyteca+">
+<div class="cover-mid">
+<h1 class="title-xl in">THIN WALLS</h1>
+<p class="small in" style="--i:1">ESPLORAZIONE SONORA DEL TRAUMA E DELLA RICONNESSIONE CORPOREA</p>
+<p class="body in" style="--i:2">UN EP DI LUCA BABBI</p>
+</div>
+<p class="info-l">ISTITUTO EUROPEO DI DESIGN<br>NUOVE TECNOLOGIE DELL’ARTE<br>INDIRIZZO SOUND DESIGN<br>DIPLOMA ACCADEMICO DI I LIVELLO<br>A.A. 2025/2026</p>
+<p class="info-r">RELATORE DI TESI: GIULIO MARESCA<br>COMMITTENTE: VINCENZO PIZZI PYTECA<br>LUCA BABBI RMA1000569</p>
+<aside>Buongiorno a tutti, mi chiamo Luca Babbi e questo è Thin Walls, dall’inglese “muri sottili”: un EP di musica elettronica sperimentale di cinque tracce, realizzato in collaborazione con Pyteca+.</aside>
+</section>
+<section id="contenuti">
+<img class="toc-img" src="media/b07556aa795f037fc3f3187e3703ec87.jpg" alt="Fotografia in bianco e nero sgranata: una figura scura accanto a un letto in una camera">
+<p class="hdr-name">LUCA BABBI</p>
+<div class="toc">
+<h2 class="head in">CONTENUTI</h2>
+<ul class="in" style="--i:1">
+<li>INTRODUZIONE</li>
+<li>LE CINQUE FASI</li>
+<li>PROCESSO</li>
+<li>MATERIALIZZAZIONE</li>
+</ul>
+</div>
+<div class="pg"></div>
+<aside>Vi racconto da dove nasce il progetto, poi i cinque brani, cioè le cinque fasi di questa notte, le tecniche che ho usato, con qualche video, e infine il supporto fisico.</aside>
+</section>
+<section id="div-intro" class="divider">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<img class="strip" src="media/4f2c8b73a76853e4d9704848a8472487.jpg" alt="">
+<h2 class="title-l in">INTRODUZIONE</h2>
+<img class="strip" src="media/9798b23610305a61f9a35d9fe50eba96.jpg" alt="">
+<div class="pg"></div>
+<aside>Parto dall’inizio: casa mia.</aside>
+</section>
+<section id="thin-walls">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="wall">
+<div class="side side-l in" style="--i:1">
+<h2 class="head">IL SONNO</h2>
+<p class="small">FIN DA PICCOLO</p>
+<p class="body">INSONNIA<br>NOTTI SCOMBUSSOLATE<br>INCUBI<br>TRAUMI CHE TORNANO A GALLA</p>
+</div>
+<div class="wall-line in"></div>
+<div class="side in" style="--i:2">
+<h2 class="head">I MURI</h2>
+<p class="small">CASA MIA</p>
+<p class="body">I VICINI SOPRA E SOTTO<br>LE TUBATURE DIETRO IL LETTO<br>RUMORI IMPROVVISI<br>NOTTE E GIORNO</p>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Thin Walls nasce da una cosa che mi tocca molto da vicino: il mio rapporto con il sonno, che fin da piccolo non è stato dei migliori. Per molto tempo ho sofferto di insonnia e di notti scombussolate, piene di incubi e di traumi che tornano a galla. Addormentarmi è sempre stato difficile.
+
+A peggiorare le cose, come si intuisce dal titolo, ci sono i muri di casa mia, che sono molto sottili. Si sente tutto, da ogni parete: la signora del piano di sopra che sbatte, i vicini di sotto che sbraitano, le tubature del bagno dietro la mia testa quando mio fratello si sveglia presto. Per molto tempo non sono riuscito a dormire tranquillo, né a vivere la giornata senza essere scosso da rumori improvvisi.
+
+Con questo progetto provo a trasmettere questo trauma con la musica, per quel poco che riesco. Il mio obiettivo è far immergere lo spettatore nella mia mente inquieta: farvi sentire, per qualche minuto, cosa vuol dire non riuscire a dormire in una casa dove si sente tutto. E poi accompagnarvi fuori, fino al risveglio. I muri sottili sono quelli di casa mia, ma anche la parete sottile tra la veglia e il sonno.</aside>
+</section>
+<section id="div-movimenti" class="divider">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<img class="strip" src="media/4f2c8b73a76853e4d9704848a8472487.jpg" alt="">
+<h2 class="title-l in">LE CINQUE FASI</h2>
+<img class="strip" src="media/9798b23610305a61f9a35d9fe50eba96.jpg" alt="">
+<div class="pg"></div>
+<aside>Per questo le cinque tracce sono cinque fasi di un viaggio: il racconto di una notte.</aside>
+</section>
+<section id="tracklist">
+<svg class="curve in" aria-label="La notte dei cinque brani: dalla veglia si scende nel sonno con Restless e Descent, si tocca il fondo con Slack Water, si risale con il sonno REM di Intruder fino al risveglio improvviso, e si resta svegli con Thaw" width="1920" height="1080" viewBox="0 0 1920 1080">
+<rect x="1172" y="300" width="304" height="500" fill="#ECEAE4" fill-opacity="0.07"/>
+<path d="M1172 300 V800 M1476 300 V800" stroke="#ECEAE4" stroke-opacity="0.35" stroke-width="1.5" stroke-dasharray="6 8"/>
+<path d="M260 300 H1780 M260 800 H1780" stroke="#ECEAE4" stroke-opacity="0.18" stroke-width="1.5"/>
+<path d="M260 310 C360 320 460 420 564 520 C660 610 760 680 868 720 C960 760 1060 790 1172 770 C1230 700 1260 600 1320 610 C1380 620 1420 560 1456 560 C1466 560 1470 310 1490 302 C1580 298 1680 300 1780 300" fill="none" stroke="#ECEAE4" stroke-width="3"/>
+</svg>
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<p class="ax" style="left:128px; top:252px; width:200px">VEGLIA</p>
+<p class="ax" style="left:128px; top:752px; width:200px">SONNO</p>
+<p class="ax" style="left:1188px; top:316px; width:120px; color:#ECEAE4">REM</p>
+<p class="trk in" style="left:260px; top:852px; width:304px; text-align:center; --i:1">I. RESTLESS</p>
+<p class="trk-sub in" style="left:260px; top:892px; width:304px; text-align:center; --i:1">N1</p>
+<p class="trk in" style="left:564px; top:852px; width:304px; text-align:center; --i:2">II. DESCENT</p>
+<p class="trk-sub in" style="left:564px; top:892px; width:304px; text-align:center; --i:2">N2</p>
+<p class="trk in" style="left:868px; top:852px; width:304px; text-align:center; --i:3">III. SLACK WATER</p>
+<p class="trk-sub in" style="left:868px; top:892px; width:304px; text-align:center; --i:3">N3</p>
+<p class="trk in" style="left:1172px; top:852px; width:304px; text-align:center; --i:4">IV. INTRUDER</p>
+<p class="trk-sub in" style="left:1172px; top:892px; width:304px; text-align:center; --i:4">REM</p>
+<p class="trk in" style="left:1476px; top:852px; width:304px; text-align:center; --i:5">V. THAW</p>
+<p class="trk-sub in" style="left:1476px; top:892px; width:304px; text-align:center; --i:5">RISVEGLIO</p>
+<div class="pg"></div>
+<aside>Ogni fase della notte si appoggia a uno stadio reale del sonno: prima tre stadi non-REM, sempre più profondi, poi il sonno REM, quello dei sogni, e infine il risveglio.
+
+Si parte da Restless, la prima fase, lo stadio ipnagogico: la difficoltà ad addormentarsi. È un brano ansiogeno, perché per me addormentarmi è sempre stata la parte più difficile.
+
+Con Descent ci si addormenta davvero e si entra nel mondo dei sogni. Si comincia a stare più tranquilli, ma resta un po’ di suspense.
+
+Slack Water è il sonno profondo. Il titolo viene dal linguaggio nautico: è la stanca di marea, il momento in cui l’acqua resta ferma tra due maree. È il brano più calmo: non si pensa a niente, si è in pace.
+
+Poi arriva Intruder: il sonno REM, quello dei sogni più vividi e degli incubi. È il brano più ansiogeno di tutti e finisce con un risveglio improvviso.
+
+L’ultimo è Thaw, il disgelo: il risveglio come risoluzione. Più pacificato e più caldo, anche se un po’ malinconico.</aside>
+</section>
+<section id="ascolto" class="vslide vfull">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="video-wrap">
+<video class="vid" poster="media/92fab08157b163eec6ce37573577c97c.jpg" src="media/9ca287e21b716886b7d33328a2714a7b.mp4" preload="auto" playsinline aria-label="Video: ascolto di un estratto da ciascuno dei cinque brani, con nome e stadio del sonno"></video>
+<p class="small vid-cap">ASCOLTO · I CINQUE BRANI · 2 MINUTI E MEZZO</p>
+</div>
+<div class="pg"></div>
+<aside>PRIMA DEL VIDEO: Prima di spiegarvi come li ho costruiti, ve li faccio sentire: un breve estratto da ognuno dei cinque brani, nell’ordine della notte.
+
+[Clic sul video per farlo partire. Dura circa 2 minuti e mezzo.]
+
+DOPO IL VIDEO: (passa al divisorio Processo) Ma come ho costruito questi brani?</aside>
+</section>
+<section id="div-processo" class="divider">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<img class="strip" src="media/4f2c8b73a76853e4d9704848a8472487.jpg" alt="">
+<h2 class="title-l in">PROCESSO</h2>
+<img class="strip" src="media/9798b23610305a61f9a35d9fe50eba96.jpg" alt="">
+<div class="pg"></div>
+<aside>Ma come ho costruito questi brani?</aside>
+</section>
+<section id="casa-sogno">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="split">
+<img class="pic" style="width:598px" src="media/bfcbbc89460db6d43cf25c94b2d799b7.jpg" alt="Disegno bianco su nero: una figura che fluttua si deforma e si sgretola in segni frammentati">
+<div class="txt">
+<h2 class="head in">TECNICHE</h2>
+<div class="tech in" style="--i:1">
+<p class="title-m">FIELD RECORDING</p>
+<p class="small">I RUMORI DI CASA, REGISTRATI E TRASFORMATI</p>
+</div>
+<div class="tech in" style="--i:2">
+<p class="title-m">RANDOMIZZAZIONE</p>
+<p class="small">LA PROBABILITÀ DECIDE · CHANCE DI ABLETON · LUMA</p>
+</div>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Per costruire i brani ho usato due tecniche, che sono il cuore del progetto.
+
+La prima è il field recording: con uno Zoom H1n ho registrato i rumori di casa mia, proprio quelli che mi tenevano sveglio, ma anche momenti della mia giornata. Poi li ho trasformati fino a farli diventare la materia dei brani. È quello che fa la mente quando sogna: prende i suoni e i ricordi della giornata, li deforma e li rimescola. Questo è il cuore del messaggio: i brani riusano i miei ricordi come li riusa il sogno.
+
+La seconda è la randomizzazione: molti eventi non li decido io, li decide la probabilità. In Ableton ogni nota MIDI ha un parametro, la Chance, che stabilisce quante volte suona. E il synth Luma ha dei motori interni che muovono note e accordi da soli. Così il brano non si ripete mai uguale.</aside>
+</section>
+<section id="video-3" class="vslide vfull">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="video-wrap">
+<video class="vid" poster="media/cd69a03d834a0729e0475ee87fe7bec5.jpg" src="media/a8dcd91caf1909a82648dae3df38310a.mp4" preload="auto" playsinline aria-label="Video: la registrazione del pranzo con la nonna, prima grezza e poi trasformata, e il punto di Restless in cui si sente"></video>
+<p class="small vid-cap">VIDEO 1 · FOLEY · RESTLESS</p>
+</div>
+<div class="pg"></div>
+<aside>PRIMA DEL VIDEO: Parto da Restless. Il punto di partenza non è un suono della notte, ma un ricordo della giornata: un pranzo fuori in famiglia con mia nonna. Voci, piatti, pentole. Nel sogno la mente rielabora soprattutto la giornata appena vissuta. Restless è l’addormentamento: mentre provo ad addormentarmi, mi aggrappo a un ricordo bello, quasi per tenermi a galla. Ma anche quel ricordo si trasforma. L’ho suonato con il granulatore Grainferno, ripetuto e sovrapposto più volte, fino a farlo diventare caos; poi l’ho passato in Cassette, Tape Fiasco 2 e Luma FX, effetti leggeri che danno texture. Così anche il ricordo bello diventa parte del trauma dell’addormentamento.
+
+[Clic sul video per farlo partire. Circa 40 secondi.]
+
+DOPO IL VIDEO: Nel brano diventa la texture della parte più forte: il ricordo a cui mi aggrappavo è diventato rumore.</aside>
+</section>
+<section id="video" class="vslide vfull">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="video-wrap">
+<video class="vid" poster="media/be7ffe135303d477f104b5caac6770bd.jpg" src="media/a04a162108998562f95fcc267ffcab34.mp4" preload="auto" playsinline aria-label="Video: i suoni grezzi registrati in casa diventano il loop di foley di Descent"></video>
+<p class="small vid-cap">VIDEO 2 · I RUMORI DI CASA · DESCENT</p>
+</div>
+<div class="pg"></div>
+<aside>PRIMA DEL VIDEO: In Descent invece parto dai suoni della notte. Questi sono i suoni grezzi registrati nella mia stanza: il respiro, i colpi sul petto, il telefono che vibra. Per ognuno sentite prima la registrazione originale, poi come l’ho tagliata ed editata a mano. Poi li sentite tutti insieme, nel loop senza e con effetti.
+
+[Clic sul video per farlo partire. Dura circa 1 minuto e 45.]
+
+DOPO IL VIDEO: Alla fine avete sentito lo stesso groove dentro il brano finito.</aside>
+</section>
+<section id="video-2" class="vslide vfull">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="video-wrap">
+<video class="vid" poster="media/20517e568f74c646f607f3a82c9d9e32.jpg" src="media/1ab0747e39fe7f204bd64866de88349d.mp4" preload="auto" playsinline aria-label="Video: il groove di Descent e la batteria di Intruder come griglia, battuta per battuta, con i colpi decisi dalla probabilità"></video>
+<p class="small vid-cap">VIDEO 3 · LA RANDOMIZZAZIONE · INTRUDER</p>
+</div>
+<div class="pg"></div>
+<aside>PRIMA DEL VIDEO: Questa è la batteria di Intruder: ogni riga è una battuta, una sotto l’altra. Le note scritte sono sempre le stesse, ma con la Chance ogni colpo ha una probabilità di suonare. Per questo nessuna riga è uguale a un’altra. C’è anche un roll di hi-hat che parte a caso, con il 5% di probabilità.
+
+[Clic sul video per farlo partire. Circa 1 minuto e 30.]
+
+DOPO IL VIDEO: Alla fine l’avete sentito dentro il brano: è questo che rende Intruder instabile e imprevedibile.</aside>
+</section>
+<section id="mix">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="mix2">
+<div class="mix2-head in">
+<h2 class="head">IL MIX SEGUE LA NOTTE</h2>
+<p class="small">PIÙ COMPRESSIONE, PIÙ SOFFOCAMENTO</p>
+</div>
+<div class="bars">
+<div class="col in" style="--i:1"><p class="tag">SOFFOCAMENTO</p><div class="bar hard" style="height:371px"></div><p class="trk-n">I. RESTLESS</p><p class="small">−6,7 LUFS · ACIDO</p></div>
+<div class="col in" style="--i:2"><p class="tag"> </p><div class="bar" style="height:287px"></div><p class="trk-n">II. DESCENT</p><p class="small">−7,9 LUFS</p></div>
+<div class="col in" style="--i:3"><p class="tag"> </p><div class="bar" style="height:238px"></div><p class="trk-n">III. SLACK WATER</p><p class="small">−8,6 LUFS</p></div>
+<div class="col in" style="--i:4"><p class="tag">SOFFOCAMENTO</p><div class="bar hard" style="height:497px"></div><p class="trk-n">IV. INTRUDER</p><p class="small">−4,9 LUFS · ACIDO</p></div>
+<div class="col in" style="--i:5"><p class="tag open-t">APERTURA</p><div class="bar soft" style="height:105px"></div><p class="trk-n">V. THAW</p><p class="small">−10,5 LUFS · CALDO</p></div>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Anche il mix fa parte del racconto, ed è una scelta che avevo già impostato nel book: segue le fasi della notte.
+
+Nelle fasi più ansiogene il mix deve essere più compresso, più aspro. Restless e Intruder sono i brani più compressi e più acidi: la compressione schiaccia il suono e toglie aria, è il soffocamento dell’insonnia e dell’incubo. Intruder è il più forte di tutti.
+
+Nel resto, nei brani più soft e nell’addormentamento, il mix diventa più caldo e tranquillo. Descent e Slack Water respirano di più.
+
+Soprattutto l’ultimo brano, Thaw: è il più morbido e caldo, il meno compresso. Il risveglio è un’apertura.
+
+E non è solo teoria: queste sono le misure reali dei master. Si vede nei LUFS: più alta la barra, più il brano è compresso e denso.</aside>
+</section>
+<section id="div-materia" class="divider">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<img class="strip" src="media/4f2c8b73a76853e4d9704848a8472487.jpg" alt="">
+<h2 class="title-l in">MATERIALIZZAZIONE</h2>
+<img class="strip" src="media/9798b23610305a61f9a35d9fe50eba96.jpg" alt="">
+<div class="pg"></div>
+<aside>L’ultimo passo è stato portare l’EP fuori dallo schermo.</aside>
+</section>
+<section id="artwork">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="split">
+<img class="pic" style="width:720px; height:720px" src="media/e6c95510681efeaa91ddc487ff9ed8fa.jpg" alt="Artwork di Thin Walls: una piantina astratta di una casa, disegnata con una linea verde sottile su fondo bianco">
+<div class="txt">
+<h2 class="head in">L’ARTWORK</h2>
+<p class="body in" style="--i:1">LA PIANTINA DI CASA MIA, DISEGNATA A MEMORIA.</p>
+<p class="small in" style="--i:2">ARTHUR BARBUT · AVANT D’ARTH</p>
+</div>
+</div>
+<div class="pg"></div>
+<aside>L’oggetto ha anche un volto: l’artwork. È la piantina di casa mia, cioè del luogo dove nasce tutto il progetto, disegnata a memoria da Arthur Barbut, in arte Avant d’Arth, un mio carissimo amico e collaboratore, che si è offerto di crearla. Il fatto che sia disegnata a memoria è il punto: come nel sogno, non è la casa vera, ma il ricordo che ne resta, deformato. Le stanze diventano linee e forme quasi organiche, molto astratte. Le stesse linee tornano nei divisori di questa presentazione.</aside>
+</section>
+<section id="oggetto">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="split">
+<img class="pic" style="width:572px; height:600px; object-fit:contain" src="media/e944e89edb9d890d1c415680c6377fb4.png" alt="Piccola custodia tipo CD con dentro la copertina di Thin Walls">
+<div class="txt">
+<h2 class="head in">L’OGGETTO</h2>
+<p class="body in" style="--i:1">UNA PICCOLA CUSTODIA TIPO CD, CON DENTRO LA COPERTINA E UN CHIP NFC CHE APRE IL SITO DELL’EP.</p>
+<div class="words in" style="--i:2">
+<p>COPERTINA</p>
+<p>NFC</p>
+<p>FLAC</p>
+</div>
+</div>
+</div>
+<div class="pg"></div>
+<aside>Non volevo che l’EP fosse solo un file da far scorrere, ma un oggetto da tenere in mano. È una piccola custodia come quelle dei CD, che si può usare anche come portachiavi.
+
+Dentro ci sono la copertina e un chip NFC, lo stesso tipo di tecnologia dei pagamenti contactless. Oggi la musica si ascolta dal telefono e quasi nessuno ha più un lettore CD: il chip unisce l’oggetto fisico all’ascolto digitale. Basta avvicinare il telefono alla custodia, senza app né codici, e si apre il sito dell’EP. Lì si possono ascoltare i cinque brani e scaricarli in FLAC, cioè in qualità piena, senza perdita. Anche il sito racconta la notte: c’è la stessa curva del sonno della slide 6, con la fascia REM di Intruder in evidenza.
+
+[Poi passa alla slide del video 4: il tocco e il sito.]</aside>
+</section>
+<section id="tech-demo" class="vslide vfull">
+<p class="hdr-name">LUCA BABBI</p>
+<p class="hdr-title">THIN WALLS</p>
+<div class="video-wrap">
+<video class="vid" poster="media/b2b65070b48ff5ef914fbc8cfe6d1b55.jpg" src="media/c49bdc912ba8b49f2022fec8d201eb5f.mp4" preload="auto" playsinline aria-label="Video: il telefono tocca l’oggetto, il chip NFC apre il sito dell’EP, e il sito viene sfogliato sullo smartphone"></video>
+<p class="small vid-cap">VIDEO 4 · IL TOCCO E IL SITO</p>
+</div>
+<div class="pg"></div>
+<aside>PRIMA DEL VIDEO: Vi faccio vedere come funziona: il telefono tocca l’oggetto, il chip NFC apre il sito, e lo sfoglio come farebbe chi ha in mano l’EP.
+
+[Clic sul video, circa 45 secondi.]
+
+DOPO IL VIDEO: Se avete l’oggetto qui davanti, potete provarlo anche voi.</aside>
+</section>
+<section id="fine" class="cover">
+<img class="bg" src="media/1f4cb3938453c93258d54242ec998fdd.jpg" alt="" style="opacity:0.45">
+<img class="logo-ied" src="media/dd5c516d6baec32e15505338561994cc.png" alt="IED">
+<img class="logo-py" src="media/336cf8dead02d3ecfd20853dabb5cc79.png" alt="Pyteca+">
+<div class="cover-mid">
+<h2 class="title-xl in">FINE</h2>
+</div>
+<p class="info-l">ISTITUTO EUROPEO DI DESIGN<br>NUOVE TECNOLOGIE DELL’ARTE<br>INDIRIZZO SOUND DESIGN<br>DIPLOMA ACCADEMICO DI I LIVELLO<br>A.A. 2025/2026</p>
+<p class="info-r">RELATORE DI TESI: GIULIO MARESCA<br>COMMITTENTE: VINCENZO PIZZI PYTECA<br>LUCA BABBI RMA1000569</p>
+<aside>Ringrazio il mio relatore, Giulio Maresca, e Vincenzo Pizzi di Pyteca+ per aver seguito il progetto. Vi ringrazio per l’opportunità di portare qui un progetto così personale, e grazie per l’ascolto.</aside>
+</section>
+
+</div>
+<div id="notes"></div>
+<div id="help">← → slide · clic sul video: play/pausa · F schermo intero · N note</div>
+<script>
+const S=[...document.querySelectorAll('#stage > section')];let i=0;
+S.forEach((s,k)=>{const p=s.querySelector('.pg');if(p)p.textContent=k+1;});
+function fit(){const st=document.getElementById('stage');const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`translate(-50%,-50%) scale(${k})`;}
+function show(n){i=Math.max(0,Math.min(S.length-1,n));S.forEach((s,k)=>{s.classList.toggle('on',k===i);if(k!==i)s.querySelectorAll('video').forEach(v=>{v.pause();});});
+ const a=S[i].querySelector('aside');document.getElementById('notes').textContent=a?a.textContent:'';location.hash=i+1;}
+document.addEventListener('keydown',e=>{
+ if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();show(i+1);}
+ else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();show(i-1);}
+ else if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+ else if(e.key==='n'||e.key==='N'){const n=document.getElementById('notes');n.style.display=n.style.display==='block'?'none':'block';}
+ else if(e.key==='Home')show(0);else if(e.key==='End')show(S.length-1);});
+document.addEventListener('click',e=>{if(e.target.tagName==='VIDEO'){const v=e.target;v.paused?v.play():v.pause();}else if(!e.target.closest('#notes'))show(i+1);});
+addEventListener('resize',fit);fit();show((parseInt(location.hash.slice(1))||1)-1);
+</script></body></html>
