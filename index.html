@@ -281,7 +281,7 @@ function toggle(i){
   load(i); au.play();
 }
 function load(i){
-  if(cur>=0) rows[cur].classList.remove('on');
+  if(cur>=0){ rows[cur].classList.remove('on'); rows[cur].querySelector('.time').textContent=fmt((INFO.tracks[cur]||{}).dur); }
   cur=i; const t=TRACKS[i];
   au.src = (NORM?'audio/':'audio-orig/')+encodeURIComponent(t.file)+'.m4a';
   rows[i].classList.add('on');
